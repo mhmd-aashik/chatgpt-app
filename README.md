@@ -1,36 +1,162 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Chat Application
 
-## Getting Started
+A production-ready AI chat application similar to ChatGPT, built with a modern full-stack architecture.
 
-First, run the development server:
+## 🏗 Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+┌──────────────────┐     SSE Stream      ┌──────────────────┐     ┌─────────────┐
+│                  │ ◀──────────────────── │                  │ ──▶ │   Gemini    │
+│   Frontend       │                      │   Backend        │     │   AI API    │
+│   (Next.js 15)   │ ──── REST API ──────▶ │   (NestJS)       │     └─────────────┘
+│                  │                      │                  │
+│   Port: 3000    │                      │   Port: 4000    │     ┌─────────────┐
+│                  │                      │                  │ ──▶ │ PostgreSQL  │
+└──────────────────┘                      └──────────────────┘     │   (Prisma)  │
+                                                                    └─────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### AI Features
+- 🤖 Gemini AI chat completion
+- 📡 Streaming responses token-by-token via SSE
+- 🧠 Conversation memory & context
+- 💾 Chat history storage
+- 🔄 Regenerate response
+- ⏹️ Stop generation mid-stream
+- 📝 Markdown & code block rendering
+- 📋 Copy message button
+- ⌨️ AI typing animation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### UI Features
+- 🌙 Dark/Light mode
+- 📱 Fully responsive (mobile-first)
+- 🎨 ChatGPT-like clean interface
+- 📂 Sidebar with chat history
+- ✨ Smooth Framer Motion animations
+- 🔍 Syntax highlighting for code
+- 💀 Loading skeletons
+- 📜 Auto-scroll to latest message
+- 🗂️ Multiple chat sessions
 
-## Learn More
+### Backend Features
+- 🏛️ Clean modular NestJS architecture
+- 🗄️ PostgreSQL with Prisma ORM
+- 🔒 Rate limiting & input validation
+- 📊 AI usage logging & analytics
+- 🐳 Docker support
+- 🛡️ Helmet security headers
+- 📝 Global exception handling
 
-To learn more about Next.js, take a look at the following resources:
+## 🚀 Quick Start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Prerequisites
+- Node.js 20+
+- PostgreSQL 16+
+- Gemini API Key ([Get one here](https://aistudio.google.com/app/apikey))
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. Backend Setup
 
-## Deploy on Vercel
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Edit .env with your GEMINI_API_KEY and DATABASE_URL
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+npx prisma generate
+npx prisma migrate dev --name init
+npm run prisma:seed
+npm run start:dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Frontend Setup
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+### 3. Docker Setup (Alternative)
+
+```bash
+cd backend
+docker-compose up -d  # Starts PostgreSQL
+npx prisma migrate deploy
+npm run start:dev
+
+# In another terminal
+cd frontend
+npm run dev
+```
+
+## 📁 Project Structure
+
+```
+.
+├── frontend/          # Next.js 15 + React 19 + TypeScript
+│   ├── src/
+│   │   ├── app/       # App Router pages
+│   │   ├── components/ # UI components
+│   │   ├── hooks/     # Custom hooks
+│   │   ├── services/  # API layer
+│   │   ├── store/     # Zustand state
+│   │   ├── types/     # TypeScript types
+│   │   ├── providers/ # Context providers
+│   │   └── lib/       # Utilities
+│   └── ...
+├── backend/           # NestJS + Prisma + PostgreSQL
+│   ├── src/
+│   │   ├── modules/   # Feature modules
+│   │   ├── common/    # Shared utilities
+│   │   ├── config/    # App configuration
+│   │   └── prisma/    # Database service
+│   ├── prisma/        # Schema & migrations
+│   └── ...
+└── README.md
+```
+
+## 🛠 Tech Stack
+
+### Frontend
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Next.js | 15.1+ | React framework |
+| React | 19.0+ | UI library |
+| TypeScript | 5.7+ | Type safety |
+| Tailwind CSS | 3.4+ | Styling |
+| shadcn/ui | Latest | UI components |
+| Zustand | 5.0+ | State management |
+| TanStack Query | 5.62+ | Server state |
+| Framer Motion | 11.15+ | Animations |
+
+### Backend
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| NestJS | 11.0+ | API framework |
+| Prisma | 6.2+ | ORM |
+| PostgreSQL | 16+ | Database |
+| Gemini AI | Latest | AI model |
+| class-validator | 0.14+ | Validation |
+| Helmet | 8.0+ | Security |
+| Throttler | 6.0+ | Rate limiting |
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/v1/chats` | Create new chat |
+| `GET` | `/api/v1/chats?userId=` | List chats |
+| `GET` | `/api/v1/chats/:id` | Get chat with messages |
+| `PATCH` | `/api/v1/chats/:id` | Update chat |
+| `DELETE` | `/api/v1/chats/:id` | Delete chat |
+| `POST` | `/api/v1/messages/send` | Send message (SSE stream) |
+| `POST` | `/api/v1/messages/regenerate` | Regenerate response (SSE) |
+| `GET` | `/api/v1/messages/:chatId` | Get messages |
+| `DELETE` | `/api/v1/messages/:id` | Delete message |
+
+## 📄 License
+
+MIT

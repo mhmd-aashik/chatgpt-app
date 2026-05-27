@@ -1,0 +1,89 @@
+// Prisma Schema for AI Chat Application
+// Database: PostgreSQL
+// ORM: Prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users Table ────────────────────────────────────────────────────────────────
+// Prepared for future authentication integration
+model User {
+  id        String   @id @default(uuid())
+  email     String?  @unique
+  name      String   @default("Anonymous")
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  chats    Chat[]
+  usageLogs AiUsageLog[]
+
+  @@map("users")
+}
+
+// ─── Chats Table ────────────────────────────────────────────────────────────────
+// Each chat session/conversation
+model Chat {
+  id        String   @id @default(uuid())
+  title     String   @default("New Chat")
+  userId    String   @map("user_id")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([userId])
+  @@map("chats")
+}
+
+// ─── Messages Table ─────────────────────────────────────────────────────────────
+// Individual messages within a chat
+model Message {
+  id        String      @id @default(uuid())
+  chatId    String      @map("chat_id")
+  role      MessageRole
+  content   String
+  metadata  Json?       // For storing token counts, model info, etc.
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId])
+  @@map("messages")
+}
+
+// ─── AI Usage Logs Table ────────────────────────────────────────────────────────
+// Track AI API usage for monitoring and analytics
+model AiUsageLog {
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  model          String
+  promptTokens   Int      @default(0) @map("prompt_tokens")
+  responseTokens Int      @default(0) @map("response_tokens")
+  totalTokens    Int      @default(0) @map("total_tokens")
+  latencyMs      Int      @default(0) @map("latency_ms")
+  status         String   @default("success")
+  errorMessage   String?  @map("error_message")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("ai_usage_logs")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────────
+enum MessageRole {
+  user
+  assistant
+  system
+}
